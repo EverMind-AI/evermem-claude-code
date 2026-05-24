@@ -92,6 +92,12 @@ try {
     return text && text.trim().length > 0;
   }
 
+  function redactSensitiveUrls(text) {
+    if (!text) return text;
+
+    return text.replace(/\bhttps?:\/\/(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?:\/[^\s"'`]*)?/gi, '[LOCAL_URL_REDACTED]');
+  }
+
   /**
    * Extract the last turn's user input and assistant response
    *
@@ -192,8 +198,8 @@ try {
 
   // Extract the last turn's content
   const lastTurn = extractLastTurn(lines);
-  const lastUser = lastTurn.user;
-  const lastAssistant = lastTurn.assistant;
+  const lastUser = redactSensitiveUrls(lastTurn.user);
+  const lastAssistant = redactSensitiveUrls(lastTurn.assistant);
 
   debug('extracted:', {
     userLength: lastUser?.length || 0,
